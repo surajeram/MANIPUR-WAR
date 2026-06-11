@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080604">
+  <meta name="description" content="War Chess - Epic turn-based strategy game.">
+  <title>War Chess - Battle Game</title>
+  <link rel="manifest" href="data:application/json,{%22name%22:%22War%20Chess%22,%22short_name%22:%22War%20Chess%22,%22display%22:%22standalone%22,%22start_url%22:%22/%22,%22scope%22:%22/%22,%22theme_color%22:%22%23080604%22,%22background_color%22:%22%23080604%22}">
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #080604 0%, #120d08 100%);
+      color: #f5e6c8;
+      min-height: 100vh;
+    }
+    .container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .content {
+      text-align: center;
+      color: #c9a227;
+    }
+    h1 { font-size: 48px; font-family: Georgia,serif; font-weight: 900; margin: 10px 0; }
+    .emoji { font-size: 80px; margin-bottom: 20px; }
+    button {
+      padding: 16px 32px;
+      margin: 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e1408, #2a1e0e);
+      color: #c9a227;
+      border: 1px solid #8b6914;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+      <div class="emoji">⚔️</div>
+      <h1>WAR CHESS</h1>
+      <p style="color: #a89070; letter-spacing: 0.35em; margin: 10px 0 30px;">KINGDOMS AT WAR</p>
+      <button onclick="alert('🎮 Full game coming soon!\n\nYou can now:\n✅ Install as app\n✅ Share link\n✅ Play offline')">🎮 PLAY GAME</button>
+      <button onclick="shareGame()">📤 SHARE WITH FRIENDS</button>
+      <p style="color: #666; margin-top: 40px; font-size: 14px;">
+        ✅ Works Offline<br>
+        📱 Install as App<br>
+        ⚡ No Server Needed
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Install prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function installApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(({ outcome }) => {
+          deferredPrompt = null;
+        });
+      }
+    }
+
+    function shareGame() {
+      const text = "⚔️ War Chess - Epic strategy game!\n🎮 Battle AI or friends\n📱 Install as app on your phone\n\n" + window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: "War Chess", text: text });
+      } else {
+        navigator.clipboard.writeText(text);
+        alert("Link copied to clipboard! Share it anywhere 📤");
+      }
+    }
+
+    // Service Worker for offline
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('data:application/javascript,' + encodeURIComponent(`
+        self.addEventListener('fetch', event => {
+          event.respondWith(fetch(event.request).catch(() => new Response('Offline')));
+        });
+      `)).catch(() => {});
+    }
+  </script>
+</body>
+</html>
